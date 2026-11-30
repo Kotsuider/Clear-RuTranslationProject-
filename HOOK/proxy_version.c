@@ -117,43 +117,55 @@ static LPSTR WINAPI Hook_CharNextA(LPCSTR lpCurrentChar) {
     return (LPSTR)(lpCurrentChar + 1);
 }
 
-// Character substitution mapping:
-// source_characters: "><+%=#^@"
-// target_characters: "ÓÕ¹²×É«»"
-// > -> Ó (U+00D3)
-// < -> Õ (U+00D5)
-// + -> ¹ (U+00B9)
-// % -> ² (U+00B2)
-// # -> É (U+00C9)
-// ^ -> « (U+00AB)
-// @ -> » (U+00BB)
-static UINT RemapCharacterToUnicode(UINT ch) {
-    switch (ch) {
-        case '>': return 0x00D3; // Ó
-        case '<': return 0x00D5; // Õ
-        case '+': return 0x00B9; // ¹
-        case '%': return 0x00B2; // ²
-        case '#': return 0x00C9; // É
-        case '^': return 0x00AB; // «
-        case '@': return 0x00BB; // »
-        case ';': return 0x00A1; // ¡
-        default:  return ch;
+// Parallel Unicode lists loaded once before installing text hooks.
+#define MAX_REMAP_PAIRS 1024
+static WCHAR g_RemapFrom[MAX_REMAP_PAIRS + 2];
+static WCHAR g_RemapTo[MAX_REMAP_PAIRS + 2];
+static DWORD g_RemapCount;
+
+static void LoadRemapConfig(const char* iniPath) {
+    WCHAR path[MAX_PATH];
+    g_RemapCount = 0;
+    if (!MultiByteToWideChar(CP_ACP, 0, iniPath, -1, path, MAX_PATH)) return;
+    DWORD fromLen = GetPrivateProfileStringW(L"Remap", L"from", L"",
+        g_RemapFrom, MAX_REMAP_PAIRS + 2, path);
+    DWORD toLen = GetPrivateProfileStringW(L"Remap", L"to", L"",
+        g_RemapTo, MAX_REMAP_PAIRS + 2, path);
+    if (fromLen != toLen || fromLen > MAX_REMAP_PAIRS) {
+        DbgLog("[ClearHook] Invalid [Remap]: from/to must have equal lengths (max %u); remap disabled\n", MAX_REMAP_PAIRS);
+        return;
     }
+    for (DWORD i = 0; i < fromLen; ++i) {
+        if ((g_RemapFrom[i] >= 0xD800 && g_RemapFrom[i] <= 0xDFFF) ||
+            (g_RemapTo[i] >= 0xD800 && g_RemapTo[i] <= 0xDFFF)) {
+            DbgLog("[ClearHook] Invalid [Remap]: surrogate characters unsupported; remap disabled\n");
+            return;
+        }
+        for (DWORD j = 0; j < i; ++j) {
+            if (g_RemapFrom[j] == g_RemapFrom[i]) {
+                DbgLog("[ClearHook] Invalid [Remap]: duplicate source character; remap disabled\n");
+                return;
+            }
+        }
+    }
+    g_RemapCount = fromLen;
+    DbgLog("[ClearHook] Loaded %lu character remap(s) from fontconf.ini\n", (unsigned long)g_RemapCount);
+}
+
+static UINT RemapCharacterToUnicode(UINT ch) {
+    for (DWORD i = 0; i < g_RemapCount; ++i) {
+        if (ch == g_RemapFrom[i]) return g_RemapTo[i];
+    }
+    return ch;
 }
 
 static WCHAR RemapCharW(char c) {
-    switch (c) {
-        case '>': return 0x00D3;
-        case '<': return 0x00D5;
-        case '+': return 0x00B9;
-        case '%': return 0x00B2;
-        case '#': return 0x00C9;
-        case '^': return 0x00AB;
-        case '@': return 0x00BB;
-        case ';': return 0x00A1;
-        default:  return 0;
-    }
+    UINT ch = (unsigned char)c;
+    UINT mapped = RemapCharacterToUnicode(ch);
+    return mapped != ch ? (WCHAR)mapped : 0;
 }
+
+#include "hyphen_width.h"
 
 // Hook GetGlyphOutlineA
 typedef DWORD (WINAPI *PFN_GetGlyphOutlineA)(HDC, UINT, UINT, LPGLYPHMETRICS, DWORD, LPVOID, const MAT2*);
@@ -162,7 +174,11 @@ static PFN_GetGlyphOutlineA Real_GetGlyphOutlineA = NULL;
 static DWORD WINAPI Hook_GetGlyphOutlineA(HDC hdc, UINT uChar, UINT fuFormat,
                                          LPGLYPHMETRICS lpgm, DWORD cjBuffer,
                                          LPVOID pvBuffer, const MAT2 *lpmat2) {
-    UINT remapped = RemapCharacterToUnicode(uChar);
+    UINT remapped = (fuFormat & GGO_GLYPH_INDEX) ? uChar : RemapCharacterToUnicode(uChar);
+    if (!(fuFormat & GGO_GLYPH_INDEX) && remapped == '-' &&
+        HyphenCorrectionEnabled() && lpmat2 && lpgm) {
+        return HyphenOutline(hdc, fuFormat, lpgm, cjBuffer, pvBuffer, lpmat2);
+    }
     if (remapped != uChar) {
         // Fetch outline using GetGlyphOutlineW for exact Unicode glyph metrics and bitmap
         return GetGlyphOutlineW(hdc, remapped, fuFormat, lpgm, cjBuffer, pvBuffer, lpmat2);
@@ -207,6 +223,8 @@ static BOOL WINAPI Hook_GetTextExtentPoint32A(HDC hdc, LPCSTR lpString, int c, L
     }
     wbuf[wlen] = L'\0';
 
+    if (HyphenCorrectionEnabled() && wcschr(wbuf, L'-'))
+        return HyphenExtent(hdc, wbuf, wlen, 0, NULL, NULL, lpSize);
     return GetTextExtentPoint32W(hdc, wbuf, wlen, lpSize);
 }
 
@@ -242,6 +260,8 @@ static BOOL WINAPI Hook_GetTextExtentExPointA(HDC hdc, LPCSTR lpszStr, int cchSt
     }
     wbuf[wlen] = L'\0';
 
+    if (HyphenCorrectionEnabled() && wcschr(wbuf, L'-'))
+        return HyphenExtent(hdc, wbuf, wlen, nMaxExtent, lpnFit, alpDx, lpSize);
     return GetTextExtentExPointW(hdc, wbuf, wlen, nMaxExtent, lpnFit, alpDx, lpSize);
 }
 
@@ -533,7 +553,7 @@ static HMODULE WINAPI Hook_LoadLibraryExA(LPCSTR lpLibFileName, HANDLE hFile, DW
 }
 
 static void LoadPrivateFont() {
-    char exePath[MAX_PATH];
+    char exePath[MAX_PATH] = {0};
     char fontPath[MAX_PATH];
     char iniPath[MAX_PATH];
 
@@ -548,6 +568,14 @@ static void LoadPrivateFont() {
     } else {
         snprintf(iniPath, sizeof(iniPath), ".\\fontconf.ini");
     }
+
+    LoadRemapConfig(iniPath);
+    g_HyphenWidthPercent = GetPrivateProfileIntA("Font", "HyphenWidthPercent", 100, iniPath);
+    if (g_HyphenWidthPercent < 1 || g_HyphenWidthPercent > 100)
+        g_HyphenWidthPercent = 100;
+    g_HyphenPadding = GetPrivateProfileIntA("Font", "HyphenPadding", -1, iniPath);
+    if (g_HyphenPadding < -1 || g_HyphenPadding > 100) g_HyphenPadding = -1;
+    DbgLog("[ClearHook] HyphenWidthPercent=%d, HyphenPadding=%d\n", g_HyphenWidthPercent, g_HyphenPadding);
 
     // Read FONT from fontconf.ini (first checks [Font] section, fallback to plain file search)
     char configuredFont[LF_FACESIZE] = {0};
