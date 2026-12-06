@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "generated_at": "2026-11-30T21:16:39.7656192Z",
-  "version": "1.0.1",
+  "generated_at": "2026-12-05T23:56:33.7190922Z",
+  "version": "1.1.0",
   "files": [
     {
       "path": "fontconf.ini",
@@ -10,8 +10,8 @@
     },
     {
       "path": "version.dll",
-      "sha256": "bb7e0c68d2be3be023b5fe3ff4e097a9d1acd93c2c45ba678678f700467df821",
-      "size": 62976
+      "sha256": "fe0229bbf815d0b101658cb199eaaed1dea80371f57e6d37cfabd5e8d20781c1",
+      "size": 64512
     },
     {
       "path": "ПроверкаОбновленийПеревода.exe",
@@ -3242,6 +3242,461 @@
       "path": "translation/rld/title.rld",
       "sha256": "5c996602a5c83e42b4da83b6d68f2c2a2d0339de387db978779752bfea36e4e3",
       "size": 7791
+    },
+    {
+      "path": "translation/res/g/sy/01/01_070.gyu",
+      "sha256": "a95b235f1b30aa78df2c20a5d4e85db85833653af45adee63294b3f0279941e5",
+      "size": 119184
+    },
+    {
+      "path": "translation/res/g/sy/01/01_100.gyu",
+      "sha256": "aa6a50f03653ebf9b002835d727e3c29f0eaedcb10a1785db45bed3667f2cc11",
+      "size": 50850
+    },
+    {
+      "path": "translation/res/g/sy/01/01_110.gyu",
+      "sha256": "406770b225938f468c7ed74c6ee0c88d43f1907ad6dd88c36e77870816370a29",
+      "size": 57655
+    },
+    {
+      "path": "translation/res/g/sy/01/01_130.gyu",
+      "sha256": "ecc6429b714fc453f50f5f170fee27e7ac4c50805d4a41fe29451694b2634b27",
+      "size": 56873
+    },
+    {
+      "path": "translation/res/g/sy/01/01_150.gyu",
+      "sha256": "75dc65a0e6addb22480c0b7c3eb7be4042c9c49cce5f47c007d8dc5ceb9c33b1",
+      "size": 58892
+    },
+    {
+      "path": "translation/res/g/sy/01/01_192.gyu",
+      "sha256": "ce736af29ddcacfd1e482ff2cc8e0afcd7005daa0d09bbd13d3d62ea74f952eb",
+      "size": 8451
+    },
+    {
+      "path": "translation/res/g/sy/01/01_193.gyu",
+      "sha256": "a7da3e3b254b63cb81f488b0a21ef58c131590829e1c9ee24554521a07d6fe53",
+      "size": 8476
+    },
+    {
+      "path": "translation/res/g/sy/01/01_200.gyu",
+      "sha256": "44f25345684a8336c71c1228c69499c8673ad4bea03bdd2e824a750f2fec112e",
+      "size": 13278
+    },
+    {
+      "path": "translation/res/g/sy/01/01_201.gyu",
+      "sha256": "87c771fef8dded76aa31db8e455becd5a1750e5ff08b795ec72b1d084ba6aa98",
+      "size": 13953
+    },
+    {
+      "path": "translation/res/g/sy/01/01_202.gyu",
+      "sha256": "5728f27d87092b2e5611228279e8616606e6d9280387b1711df8a7dcd109055d",
+      "size": 13925
+    },
+    {
+      "path": "translation/res/g/sy/01/01_203.gyu",
+      "sha256": "99081a0f495540ffdea5027cc25f2bc19e5134134a3857e6ae95da988eb8785c",
+      "size": 13943
+    },
+    {
+      "path": "translation/res/g/sy/01/01_501.gyu",
+      "sha256": "ea417fe2cc5905a00796387ea8b4671be080aab7a2c4782c3deaa0e6d8b4cea8",
+      "size": 7601
+    },
+    {
+      "path": "translation/res/g/sy/01/01_502.gyu",
+      "sha256": "4b6ef69919e6017e60f0f1f478078c6ef77dfc75edf4f9f3086cdf0c04f780c2",
+      "size": 5936
+    },
+    {
+      "path": "translation/res/g/sy/01/01_503.gyu",
+      "sha256": "ea8a8ed1618145f3a496b2284ee1d0f0ba98fd5f5d813bccc4c3fd5685fc8398",
+      "size": 5894
+    },
+    {
+      "path": "translation/res/g/sy/01/01_504.gyu",
+      "sha256": "c07eba328488e4f767f5e92ea16400fb6f0aadba5eab073f55195c1a13208cb1",
+      "size": 4531
+    },
+    {
+      "path": "translation/res/g/sy/01/01_505.gyu",
+      "sha256": "1d9cc30deffc6d59ae58b57fcf27fbf5c2c846f46af394134f60d6aa2e16aadc",
+      "size": 4575
+    },
+    {
+      "path": "translation/res/g/sy/01/01_506.gyu",
+      "sha256": "309eccdc2e388818a5f7f688d65fd6a834611eef2406324237c36d252b159cea",
+      "size": 4565
+    },
+    {
+      "path": "translation/res/g/sy/01/01_510.gyu",
+      "sha256": "51645b613902afe3896747fd4985856813471d084d50c863ad999a87065ac3d1",
+      "size": 9085
+    },
+    {
+      "path": "translation/res/g/sy/01/01_511.gyu",
+      "sha256": "a4f1a1bc5a8c80545c1668681779f7d842d120a8e5fffd2f23e0ed1aae9e45f8",
+      "size": 7453
+    },
+    {
+      "path": "translation/res/g/sy/01/01_512.gyu",
+      "sha256": "c7c4bd190fcf603378ce2f93ef233a6225cc7102076998be0e27ef1c868b5824",
+      "size": 7478
+    },
+    {
+      "path": "translation/res/g/sy/01/01_513.gyu",
+      "sha256": "ed30d53b3d3f18ded99c85d59772d709712ca124223604c7215b0128b9ac6b3d",
+      "size": 9916
+    },
+    {
+      "path": "translation/res/g/sy/01/01_514.gyu",
+      "sha256": "5c433ea1ed411998a399eb3c5ea538146fac22fec3e58090a6da0c0cdaad2fc1",
+      "size": 10003
+    },
+    {
+      "path": "translation/res/g/sy/01/01_515.gyu",
+      "sha256": "bc75c26d67b1789e5ad887368a5c26fc9ca40c5acd5d8a2d33aceaa087bda5c9",
+      "size": 9604
+    },
+    {
+      "path": "translation/res/g/sy/01/01_521.gyu",
+      "sha256": "065733b8c61261ff2ca7d49ceada4455eab74b4218fa8b8ad588bfef55e943b2",
+      "size": 8645
+    },
+    {
+      "path": "translation/res/g/sy/01/01_522.gyu",
+      "sha256": "bb79da5d05f4f8b8e12f5ce4448ebfb22ccb7f8373c59dbca27c5fa26764f81b",
+      "size": 9369
+    },
+    {
+      "path": "translation/res/g/sy/01/01_524.gyu",
+      "sha256": "74335c6f7547c39369ff50197c17e3442cec57666745e2691470b1f89d305190",
+      "size": 9558
+    },
+    {
+      "path": "translation/res/g/sy/01/01_527.gyu",
+      "sha256": "859cc2ca52c237521cc68c88bb21e3a63f7d0405f3ad250d46e7a46ab6bbf5e5",
+      "size": 12051
+    },
+    {
+      "path": "translation/res/g/sy/01/01_532.gyu",
+      "sha256": "1a6ac8bacf0035630082b26f185e5dad23752ca5851d18e07d3445694aafcb1a",
+      "size": 12322
+    },
+    {
+      "path": "translation/res/g/sy/01/01_600.gyu",
+      "sha256": "751527c5416e06a46a187da771e4dd931b6ddc4322c38b40f04a239c46e703e1",
+      "size": 153121
+    },
+    {
+      "path": "translation/res/g/sy/01/01_601.gyu",
+      "sha256": "4a7a3f57481e1286683d304e39aa176257ee522f12061ab54b463d713b464690",
+      "size": 153037
+    },
+    {
+      "path": "translation/res/g/sy/02/02_002.gyu",
+      "sha256": "ee15f8933ccb3db18306116a60d9eabe83500254b8e39f70d9e58f3a3741a9d9",
+      "size": 28970
+    },
+    {
+      "path": "translation/res/g/sy/02/02_003.gyu",
+      "sha256": "dfcd3397a30a91c0d03f925218fa04ed043d8c7984a4ab151e01a8557f82be47",
+      "size": 13536
+    },
+    {
+      "path": "translation/res/g/sy/02/02_004.gyu",
+      "sha256": "d6e4206cfa1116c70f7bed8fda2d4ff15bd61684651c5387eda7aaf9d5c4487f",
+      "size": 15036
+    },
+    {
+      "path": "translation/res/g/sy/02/02_005.gyu",
+      "sha256": "167b7b727f7bd7a4dda12f7e69bf352036cd4af033f516b9f1d0a00650f65b86",
+      "size": 14957
+    },
+    {
+      "path": "translation/res/g/sy/02/02_006.gyu",
+      "sha256": "12d9e84d0b5bf5adb813aef81b0ef7b6b74d1a364fc88a52da3c0a914cce6781",
+      "size": 15342
+    },
+    {
+      "path": "translation/res/g/sy/02/02_007.gyu",
+      "sha256": "18b46be1faea76b48d1b67bbb6781f3edd84175e68e8b0d0011963019b1cc19c",
+      "size": 12907
+    },
+    {
+      "path": "translation/res/g/sy/02/02_009.gyu",
+      "sha256": "e0c73e0d81f37ff9679a721463d6f2db1568078e1a57397b5908c35bf17f50c7",
+      "size": 22093
+    },
+    {
+      "path": "translation/res/g/sy/02/02_010.gyu",
+      "sha256": "78df48e60431c9dddea15e48622c2791fa4fc14ab83922397262e99ba9014f67",
+      "size": 13537
+    },
+    {
+      "path": "translation/res/g/sy/02/02_011.gyu",
+      "sha256": "a43ccb160322b2e0348b7d24bd72ce1e91870235863b5810ab635fa492e7c108",
+      "size": 13907
+    },
+    {
+      "path": "translation/res/g/sy/02/02_012.gyu",
+      "sha256": "aed6cef32e36fb192a85e62d1be8e0c72ddfad49c432dda3c71cdf6f6814f333",
+      "size": 12385
+    },
+    {
+      "path": "translation/res/g/sy/02/02_013.gyu",
+      "sha256": "87b1c7c523d7d6b790a1849df3d889cdac5ea367d7adc431fb918a5bc351571a",
+      "size": 12469
+    },
+    {
+      "path": "translation/res/g/sy/02/02_020.gyu",
+      "sha256": "72e18af9817e18197447f1a5065a71b55bd1461df5a33100e35aba64bfaa0341",
+      "size": 22089
+    },
+    {
+      "path": "translation/res/g/sy/02/02_021.gyu",
+      "sha256": "ad2083ca1e48c0d9ce9b2f39694b2e2ca865f95b1138be1f117733f2e92cccd3",
+      "size": 45381
+    },
+    {
+      "path": "translation/res/g/sy/02/02_022.gyu",
+      "sha256": "7d934010ab641c66c0899a5e02f2db872191d4b1b08ba01e857ec161956a8db4",
+      "size": 21730
+    },
+    {
+      "path": "translation/res/g/sy/02/02_023.gyu",
+      "sha256": "3dcb5ad6f925c1a74c02028921ce02dff2f424abade41365c93701740facc3dd",
+      "size": 45247
+    },
+    {
+      "path": "translation/res/g/sy/02/02_024.gyu",
+      "sha256": "7e0586f7b0e2607bd7e180badb4b91f4847daf6dd8f433c50ea616650af7fac8",
+      "size": 21839
+    },
+    {
+      "path": "translation/res/g/sy/02/02_025.gyu",
+      "sha256": "36d9f60ba2807d564ae36c50101a5bcf819e71d5b13475db8ea97ce6e7cc4bbf",
+      "size": 44850
+    },
+    {
+      "path": "translation/res/g/sy/02/02_026.gyu",
+      "sha256": "a6dbe4ab62f9441f5c1cd935ac45c3e8f69436795f5fd49680029df7c1cf8924",
+      "size": 22033
+    },
+    {
+      "path": "translation/res/g/sy/02/02_027.gyu",
+      "sha256": "c538dc0cf148dc382c92863019421cb13749a56fd023050e42ce1ae16f7134b4",
+      "size": 45554
+    },
+    {
+      "path": "translation/res/g/sy/02/02_028.gyu",
+      "sha256": "af042c4aea78c071de78e850f6b37e2076050d6065bfc9048cb9e9ffad938b9a",
+      "size": 21167
+    },
+    {
+      "path": "translation/res/g/sy/02/02_029.gyu",
+      "sha256": "04777b521d94c679624f509f1720ccb7f2ce87ce6c3b1130f9f4d7cb00a2b0ff",
+      "size": 44999
+    },
+    {
+      "path": "translation/res/g/sy/02/02_030.gyu",
+      "sha256": "d2448f37de602378dad3f08e5af644cabdfa4df097ed6d25071e2b7db2844a90",
+      "size": 21812
+    },
+    {
+      "path": "translation/res/g/sy/02/02_031.gyu",
+      "sha256": "6d1a9100245975e254792fb7fcaeaedc3fd70c9209ac86bc4f285cbaed246eab",
+      "size": 45272
+    },
+    {
+      "path": "translation/res/g/sy/02/02_202.gyu",
+      "sha256": "6ae3899574f27f77c9b9798218873b1128c2ea100fc0d619bee0bbc49ce52fbe",
+      "size": 62937
+    },
+    {
+      "path": "translation/res/g/sy/02/02_204.gyu",
+      "sha256": "d10cb543b5823d06cd5d156565445d3652e724c8a5e70d80058d76647bbd2773",
+      "size": 12358
+    },
+    {
+      "path": "translation/res/g/sy/02/02_205.gyu",
+      "sha256": "0be77832522171d4099b685017e52584cdb5a2caf5cb7c68b4f8879e41310d24",
+      "size": 12711
+    },
+    {
+      "path": "translation/res/g/sy/02/02_206.gyu",
+      "sha256": "a059ca10c4e5a68985436b44a24b95dd8b94ff70bd9f7c6ce099c0dcccf7ad28",
+      "size": 13086
+    },
+    {
+      "path": "translation/res/g/sy/02/02_207.gyu",
+      "sha256": "b3a1aa9e22cbcadbbc5ce5f38c3f08bca721dcd0486fa17fe3063b8c17d1f440",
+      "size": 13528
+    },
+    {
+      "path": "translation/res/g/sy/02/02_208.gyu",
+      "sha256": "b1de42c8f86da520c248c5d107eaf019e6aeee62878a83a6a18c578cfd40b878",
+      "size": 11869
+    },
+    {
+      "path": "translation/res/g/sy/02/02_209.gyu",
+      "sha256": "a4866e41ac1b6787810750cd3d9372ab3ea58680df670c18e437c176ff478eca",
+      "size": 9847
+    },
+    {
+      "path": "translation/res/g/sy/02/02_215.gyu",
+      "sha256": "80e07e858983ae510c7b6eb90e8a963b138efcbf466ddeda57bf273928080199",
+      "size": 19043
+    },
+    {
+      "path": "translation/res/g/sy/04/04_020.gyu",
+      "sha256": "a3776e4f344447d15d00cafaef6673de92bd58cc434e717640d383750b208a11",
+      "size": 19671
+    },
+    {
+      "path": "translation/res/g/sy/04/04_020.gyu.before-diagnostic",
+      "sha256": "edc089d23e9688d79d5d1e80f59e7b5d22e8e86961d985c8ab2e0e9db366bbd9",
+      "size": 15546
+    },
+    {
+      "path": "translation/res/g/sy/04/04_020.gyu.before-lzss-fix",
+      "sha256": "f6d1b7e7802984d85b5ff053ba7f40bad31baf53fc96965adeaea547d9343342",
+      "size": 15546
+    },
+    {
+      "path": "translation/res/g/sy/04/04_020.gyu.before-template-palette",
+      "sha256": "91b1470336f5f3a36a715767782f14504dadce8c3668f2aa7f103715ba9d3fbd",
+      "size": 31382
+    },
+    {
+      "path": "translation/res/g/sy/04/04_020.gyu.before-truecolor-test",
+      "sha256": "edc089d23e9688d79d5d1e80f59e7b5d22e8e86961d985c8ab2e0e9db366bbd9",
+      "size": 15546
+    },
+    {
+      "path": "translation/res/g/sy/04/04_021.gyu",
+      "sha256": "d9dd81be7ceff196d8656321bf6b1d693a28207174d1ce0608132bd9e7e0d845",
+      "size": 153178
+    },
+    {
+      "path": "translation/res/g/sy/04/04_021.gyu.before-diagnostic",
+      "sha256": "4fcb580ec20dedba2914df581e420e04577b8e609032d76244dd8edfeff02384",
+      "size": 153178
+    },
+    {
+      "path": "translation/res/g/sy/04/04_021.gyu.before-lzss-fix",
+      "sha256": "5f5c927f27834f9f33d6a12a6c144277e4764abeb18349d6f6bf2aa048a87fe5",
+      "size": 153178
+    },
+    {
+      "path": "translation/res/g/sy/04/04_021.gyu.before-template-palette",
+      "sha256": "976b213eaa0763164163854717385e886786f4c1d3fed00048e7f178768177c7",
+      "size": 266093
+    },
+    {
+      "path": "translation/res/g/sy/04/04_021.gyu.before-truecolor-test",
+      "sha256": "4fcb580ec20dedba2914df581e420e04577b8e609032d76244dd8edfeff02384",
+      "size": 153178
+    },
+    {
+      "path": "translation/res/g/sy/04/04_024.gyu",
+      "sha256": "f07d82ea6d89d52ee25d61bd1d22b65f75715907699491041c557aad1ebf73ff",
+      "size": 81703
+    },
+    {
+      "path": "translation/res/g/sy/04/04_024.gyu.before-diagnostic",
+      "sha256": "0191845a243d9c862ad6510cde1313e097f18aac25a90b0b86887c37581a3cc4",
+      "size": 77579
+    },
+    {
+      "path": "translation/res/g/sy/04/04_024.gyu.before-lzss-fix",
+      "sha256": "a99f3a16788bf9dec5e50a3bedf547ea20088aa426d2bac28cabe5f8065f2486",
+      "size": 77579
+    },
+    {
+      "path": "translation/res/g/sy/04/04_024.gyu.before-template-palette",
+      "sha256": "41a2ae0b1e67cf3d64023636c4c223584baa2280e18a7d7b68657c6b9bae64a9",
+      "size": 134610
+    },
+    {
+      "path": "translation/res/g/sy/04/04_024.gyu.before-truecolor-test",
+      "sha256": "0191845a243d9c862ad6510cde1313e097f18aac25a90b0b86887c37581a3cc4",
+      "size": 77579
+    },
+    {
+      "path": "translation/res/g/sy/04/04_025.gyu",
+      "sha256": "5d2227e4fdcc32c783ba6ec939cdbf1c639d1ebd31fe2bce850c24d99bb58382",
+      "size": 157997
+    },
+    {
+      "path": "translation/res/g/sy/04/04_025.gyu.before-diagnostic",
+      "sha256": "d5b26b70ebd07a67cc66c45fe94461d7697a051fc1536b5eaf3f61b9e23f469a",
+      "size": 157981
+    },
+    {
+      "path": "translation/res/g/sy/04/04_025.gyu.before-lzss-fix",
+      "sha256": "459d7adaccb68a1c4e650bbe1931489e61561f0588d2d7f7a2ba67c5b83c26a0",
+      "size": 157981
+    },
+    {
+      "path": "translation/res/g/sy/04/04_025.gyu.before-template-palette",
+      "sha256": "15d902fa0d3e2131c4e5183d56860b75bc2c8d2fd180a8e275cda7680c24227f",
+      "size": 296208
+    },
+    {
+      "path": "translation/res/g/sy/04/04_025.gyu.before-truecolor-test",
+      "sha256": "d5b26b70ebd07a67cc66c45fe94461d7697a051fc1536b5eaf3f61b9e23f469a",
+      "size": 157981
+    },
+    {
+      "path": "translation/res/g/sy/04/04_026.gyu",
+      "sha256": "a42bb5a9c8e7f7a80e8c36445715a8fa66ce1d742145fb8eb156fe992326f084",
+      "size": 68835
+    },
+    {
+      "path": "translation/res/g/sy/04/04_026.gyu.before-diagnostic",
+      "sha256": "abab272298848bd1cc6bb46660a9c898eacc0455f89cf12172c3e70070f1006f",
+      "size": 64713
+    },
+    {
+      "path": "translation/res/g/sy/04/04_026.gyu.before-lzss-fix",
+      "sha256": "f8d2e507ca650e173746ed9c597b71c713a10abdec861bdb230b3b4d1b621ea3",
+      "size": 64713
+    },
+    {
+      "path": "translation/res/g/sy/04/04_026.gyu.before-template-palette",
+      "sha256": "38b758cdcaa2c7fee2b3c0ce1d5c2737f4cafee60b052b8eee213442815b1211",
+      "size": 113593
+    },
+    {
+      "path": "translation/res/g/sy/04/04_026.gyu.before-truecolor-test",
+      "sha256": "abab272298848bd1cc6bb46660a9c898eacc0455f89cf12172c3e70070f1006f",
+      "size": 64713
+    },
+    {
+      "path": "translation/res/g/sy/04/04_033.gyu",
+      "sha256": "1567556a8ec07b0383365efe659cfe53bfd5fbe2763477b3ee79aa82dab5b53d",
+      "size": 20452
+    },
+    {
+      "path": "translation/res/g/sy/04/04_033.gyu.before-diagnostic",
+      "sha256": "28393592b5257750222c3fe3227edbd7d777cbbc4ce501dc101834e5da441547",
+      "size": 16502
+    },
+    {
+      "path": "translation/res/g/sy/04/04_033.gyu.before-lzss-fix",
+      "sha256": "1085c30f0778d05768b116781183c82be8dbbdbc64a6f8ee569ca102b3262a82",
+      "size": 16502
+    },
+    {
+      "path": "translation/res/g/sy/04/04_033.gyu.before-template-palette",
+      "sha256": "331982ac092e02da88629d2e1af36e40d722d24bc386304742cde2ddc4d6af04",
+      "size": 27659
+    },
+    {
+      "path": "translation/res/g/sy/04/04_033.gyu.before-truecolor-test",
+      "sha256": "28393592b5257750222c3fe3227edbd7d777cbbc4ce501dc101834e5da441547",
+      "size": 16502
     }
   ]
 }

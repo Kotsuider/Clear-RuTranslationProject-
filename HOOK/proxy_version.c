@@ -673,9 +673,24 @@ static void LoadSystemVersionDll() {
     }
 }
 
+static LONG CALLBACK TraceCrash(PEXCEPTION_POINTERS info) {
+    DWORD code = info->ExceptionRecord->ExceptionCode;
+    if (code == EXCEPTION_ACCESS_VIOLATION || code == 0xC0000374) {
+        CONTEXT *c = info->ContextRecord;
+        HMODULE resident = GetModuleHandleA("resident.dll");
+        DbgLog("[ClearHook][EXCEPTION] PID=%lu TID=%lu code=%08lx address=%p resident=%p EAX=%08lx EBX=%08lx ECX=%08lx EDX=%08lx ESI=%08lx EDI=%08lx ESP=%08lx EBP=%08lx access=%lu target=%p\n",
+            GetCurrentProcessId(), GetCurrentThreadId(), code, info->ExceptionRecord->ExceptionAddress,
+            resident, c->Eax, c->Ebx, c->Ecx, c->Edx, c->Esi, c->Edi, c->Esp, c->Ebp,
+            info->ExceptionRecord->NumberParameters ? (DWORD)info->ExceptionRecord->ExceptionInformation[0] : 0,
+            info->ExceptionRecord->NumberParameters > 1 ? (void*)info->ExceptionRecord->ExceptionInformation[1] : NULL);
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved) {
     if (fdwReason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(hinstDLL);
+        AddVectoredExceptionHandler(1, TraceCrash);
         DbgLog("[ClearHook] === version.dll attached (PID=%u) ===\n", GetCurrentProcessId());
         LoadSystemVersionDll();
         LoadPrivateFont();

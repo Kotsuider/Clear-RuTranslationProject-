@@ -46,15 +46,32 @@ static HANDLE WINAPI OverlayOpen(LPCSTR n, DWORD a, DWORD s, LPSECURITY_ATTRIBUT
         FILE_READ_ATTRIBUTES | READ_CONTROL | SYNCHRONIZE)) &&
         !(f & FILE_FLAG_DELETE_ON_CLOSE) && OverlayPath(n, path)) {
         DWORD saved = GetLastError();
+        DbgLog("[ClearHook][File] PID=%lu TID=%lu OVERLAY_BEGIN request='%s' selected='%s'\n", GetCurrentProcessId(), GetCurrentThreadId(), n, path);
+        SetLastError(saved);
         HANDLE h = CreateFileA(path, a, s, p, d, f, t);
+        DWORD error = GetLastError();
+        LARGE_INTEGER size; size.QuadPart = -1;
+        if (h != INVALID_HANDLE_VALUE) GetFileSizeEx(h, &size);
+        DbgLog("[ClearHook][File] PID=%lu TID=%lu OVERLAY_RESULT selected='%s' handle=%p size=%lld error=%lu\n", GetCurrentProcessId(), GetCurrentThreadId(), path, h, (long long)size.QuadPart, h == INVALID_HANDLE_VALUE ? error : 0);
+        SetLastError(error);
         if (h != INVALID_HANDLE_VALUE) return h;
         SetLastError(saved);
     }
-    return CreateFileA(n, a, s, p, d, f, t);
+    HANDLE h = CreateFileA(n, a, s, p, d, f, t);
+    DWORD error = GetLastError();
+    DbgLog("[ClearHook][File] PID=%lu TID=%lu ORIGINAL_RESULT request='%s' handle=%p error=%lu\n", GetCurrentProcessId(), GetCurrentThreadId(), n ? n : "(null)", h, h == INVALID_HANDLE_VALUE ? error : 0);
+    SetLastError(error);
+    return h;
 }
 static DWORD WINAPI OverlayAttributes(LPCSTR n) {
     char path[MAX_PATH];
     return GetFileAttributesA(OverlayPath(n, path) ? path : n);
+}
+static BOOL WINAPI TraceReadFile(HANDLE h, LPVOID buf, DWORD bytes, LPDWORD done, LPOVERLAPPED ov) {
+    BOOL ok = ReadFile(h, buf, bytes, done, ov);
+    DWORD error = GetLastError();
+    DbgLog("[ClearHook][Read] PID=%lu TID=%lu handle=%p wanted=%lu done=%lu ok=%d error=%lu\n", GetCurrentProcessId(), GetCurrentThreadId(), h, bytes, done ? *done : 0, ok, ok ? 0 : error);
+    SetLastError(error); return ok;
 }
 static void InstallFileOverlay(void) {
     const char *names[] = {NULL, "resident.dll", "sc00.dll"};
@@ -63,6 +80,7 @@ static void InstallFileOverlay(void) {
         HMODULE m = GetModuleHandleA(names[i]);
         if (!m) continue;
         HookIAT(m, "KERNEL32.dll", "CreateFileA", (void*)OverlayOpen);
+        HookIAT(m, "KERNEL32.dll", "ReadFile", (void*)TraceReadFile);
         HookIAT(m, "KERNEL32.dll", "GetFileAttributesA", (void*)OverlayAttributes);
     }
     SetLastError(saved);
