@@ -299,6 +299,21 @@ static BOOL WINAPI Hook_TextOutA(HDC hdc, int x, int y, LPCSTR lpString, int c) 
     return TextOutW(hdc, x, y, wbuf, wlen);
 }
 
+static int WINAPI Hook_MessageBoxA(HWND window, LPCSTR text, LPCSTR caption, UINT type) {
+    // ゲームを強制終了します。よろしいですか？ (CP932, as stored in ExHIBIT.exe)
+    static const char forceQuitPrompt[] =
+        "\x83\x51\x81\x5b\x83\x80\x82\xf0\x8b\xad\x90\xa7\x8f\x49\x97\xb9"
+        "\x82\xb5\x82\xdc\x82\xb7\x81\x42\x82\xe6\x82\xeb\x82\xb5\x82\xa2"
+        "\x82\xc5\x82\xb7\x82\xa9\x81\x48";
+
+    if (text && caption && strcmp(text, forceQuitPrompt) == 0 &&
+        strcmp(caption, "scenario manager") == 0) {
+        return MessageBoxW(window, L"Программа будет принудительно закрыта. Вы уверены?",
+                           L"scenario manager", type);
+    }
+    return MessageBoxA(window, text, caption, type);
+}
+
 static void HookIAT(HMODULE hMod, const char* targetDll, const char* funcName, void* newFunc) {
     if (!hMod) return;
 
@@ -651,6 +666,7 @@ static void InitHooks() {
 
     HMODULE hExe = GetModuleHandleA(NULL);
     if (hExe) {
+        HookIAT(hExe, "USER32.dll", "MessageBoxA", (void*)Hook_MessageBoxA);
         HookIAT(hExe, "GDI32.dll", "GetGlyphOutlineA", (void*)Hook_GetGlyphOutlineA);
         HookIAT(hExe, "GDI32.dll", "GetTextExtentPoint32A", (void*)Hook_GetTextExtentPoint32A);
         HookIAT(hExe, "GDI32.dll", "GetTextExtentExPointA", (void*)Hook_GetTextExtentExPointA);
