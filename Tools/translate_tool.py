@@ -10,6 +10,7 @@ Supports:
 import os
 import sys
 import glob
+import re
 import struct
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -108,27 +109,25 @@ def auto_wrap_text(text: str, max_chars: int = 50) -> str:
 # ─────────────────────────────────────────────────────────────────────────────
 # Парсер RLD в структуры
 # ─────────────────────────────────────────────────────────────────────────────
-def parse_rld_file(rld_path: str):
+def read_rld_commands(rld_path: str):
     with open(rld_path, 'rb') as f:
         data = f.read()
 
     if data[:4] != b'\x00DLR':
         return None
 
-    op_offset = struct.unpack('<I', data[8:12])[0]
-    op_count = struct.unpack('<I', data[12:16])[0]
+    return iter_rld_commands(data)
 
-    curr = op_offset
-    entries = []
-    line_id = 1
 
-    for i in range(op_count):
-        pos = curr
+def iter_rld_commands(data: bytes):
+    curr, op_count = struct.unpack_from('<II', data, 8)
+    for _ in range(op_count):
         op_val = struct.unpack('<I', data[curr:curr+4])[0]
         curr += 4
         op_code = op_val & 0xFFFF
         init_count = (op_val >> 16) & 0xFF
         str_count = (op_val >> 24) & 0x0F
+        parameter_version = (op_val >> 28) & 7
 
         curr += init_count * 4
         strs = []
@@ -137,6 +136,17 @@ def parse_rld_file(rld_path: str):
             strs.append((curr, data[curr:end]))
             curr = end + 1
 
+        yield op_code, parameter_version, strs
+
+
+def parse_rld_file(rld_path: str):
+    commands = read_rld_commands(rld_path)
+    if commands is None:
+        return None
+
+    entries = []
+    line_id = 1
+    for op_code, _, strs in commands:
         # Опкод 0x1C: реплики/повествование [speaker, text]
         if op_code == 0x1C and len(strs) >= 2:
             sp_off, speaker_bytes = strs[0]
@@ -166,6 +176,119 @@ def parse_rld_file(rld_path: str):
                 line_id += 1
 
     return entries
+
+
+SAVE_LABELS_MD = 'SAVE_LABELS.md'
+_SAVE_LABEL_ROW = re.compile(r'(?<!\\)\|')
+
+
+def collect_save_label_locations(orig_dir):
+    locations = {}
+    for path in sorted(glob.glob(os.path.join(orig_dir, '*.rld'))):
+        commands = read_rld_commands(path)
+        if commands is None:
+            continue
+
+        script = os.path.basename(path)
+        for opcode, parameter_version, strings in commands:
+            if opcode not in (0x05, 0x0C) or not strings:
+                continue
+
+            offset, label = strings[0]
+            if opcode == 0x05 and parameter_version == 1:
+                # Первые четыре поля задают блок и условие перехода.
+                fields = label.split(b',', 4)
+                if len(fields) != 5:
+                    raise ValueError(f'{script}: invalid block at 0x{offset:08X}')
+                offset += sum(len(field) + 1 for field in fields[:4])
+                label = fields[4]
+
+            if label not in (b'', b'*'):
+                original = label.decode('cp932').replace('\n', '[n]')
+                locations[script, opcode, offset] = original
+
+    return locations
+
+
+def read_save_labels_md(md_path):
+    translations = {}
+    locations = {}
+    if not os.path.isfile(md_path):
+        return translations, locations
+
+    with open(md_path, encoding='utf-8-sig') as source:
+        for line_number, line in enumerate(source, 1):
+            line = line.strip()
+            if not line.startswith('|') or line.startswith('|---'):
+                continue
+            cells = [cell.strip().replace(r'\|', '|') for cell in _SAVE_LABEL_ROW.split(line)[1:-1]]
+            if cells in (['Оригинал', 'Перевод'], ['Сценарий', 'Команда', 'Смещение', 'Оригинал']):
+                continue
+
+            try:
+                if len(cells) == 2:
+                    original, translation = cells
+                    if not original or original in translations:
+                        raise ValueError('empty or duplicate source label')
+                    translations[original] = translation
+                else:
+                    script, opcode, offset, original = cells
+                    location = script, int(opcode, 16), int(offset, 16)
+                    if location in locations:
+                        raise ValueError('duplicate label location')
+                    locations[location] = original
+            except ValueError as error:
+                raise ValueError(f'{md_path}:{line_number}: {error}') from error
+
+    return translations, locations
+
+
+def export_save_labels(orig_dir='rld_backup', md_path=SAVE_LABELS_MD):
+    locations = collect_save_label_locations(orig_dir)
+    if not locations:
+        raise ValueError(f'No save labels found in {orig_dir}')
+
+    translations, _ = read_save_labels_md(md_path)
+    with open(md_path, 'w', encoding='utf-8') as out:
+        out.write('# Подписи сохранений\n\n')
+        out.write('Редактируйте столбец «Перевод». Пустая ячейка сохраняет оригинал.\n\n')
+        out.write('## Переводы\n\n')
+        out.write('| Оригинал | Перевод |\n|---|---|\n')
+        for original in sorted(set(locations.values())):
+            cells = [original, translations.get(original, '')]
+            out.write('| ' + ' | '.join(cell.replace('|', r'\|') for cell in cells) + ' |\n')
+        out.write('\n## Адреса в исходных RLD\n\n')
+        out.write('Смещение указано в байтах от начала файла из `rld_backup`.\n\n')
+        out.write('| Сценарий | Команда | Смещение | Оригинал |\n|---|---|---|---|\n')
+        for (script, opcode, offset), original in locations.items():
+            original = original.replace('|', r'\|')
+            out.write(f'| {script} | 0x{opcode:02X} | 0x{offset:08X} | {original} |\n')
+
+
+def load_save_label_replacements(md_path, orig_dir):
+    translations, locations = read_save_labels_md(md_path)
+    if not locations:
+        return {}
+
+    for original, translation in translations.items():
+        if '\0' in translation:
+            raise ValueError(f'{md_path}: invalid character in translation of {original!r}')
+        try:
+            apply_ru_f(translation).encode('cp1252')
+        except UnicodeEncodeError as error:
+            raise ValueError(f'{md_path}: unsupported character in translation of {original!r}') from error
+
+    actual_locations = collect_save_label_locations(orig_dir)
+    replacements = {}
+    for location, original in locations.items():
+        script, opcode, offset = location
+        if actual_locations.get(location) != original or original not in translations:
+            raise ValueError(f'{md_path}: check {script}, 0x{opcode:02X}, 0x{offset:08X}')
+        translation = translations[original]
+        if translation:
+            replacements.setdefault(script, {})[offset] = translation
+
+    return replacements
 
 # ─────────────────────────────────────────────────────────────────────────────
 # ЭКСПОРТ: MARKDOWN (.md) — 1 файл скрипта = 1 md файл
@@ -316,7 +439,9 @@ def inject_from_xlsx(xlsx_path='clear_translation.xlsx', orig_dir='rld_backup', 
 # ─────────────────────────────────────────────────────────────────────────────
 # ИМПОРТ / СБОРКА ИЗ MARKDOWN (.md)
 # ─────────────────────────────────────────────────────────────────────────────
-def inject_from_md(md_dir='md', orig_dir='rld_backup', out_dir=os.path.join('translation', 'rld')):
+def inject_from_md(md_dir='md', orig_dir='rld_backup', out_dir=os.path.join('translation', 'rld'),
+                   save_labels_path=SAVE_LABELS_MD):
+    save_labels = load_save_label_replacements(save_labels_path, orig_dir)
     md_files = glob.glob(os.path.join(md_dir, '*.md'))
     print(f"Importing translations from Markdown ({len(md_files)} files)...")
     count = 0
@@ -355,18 +480,24 @@ def inject_from_md(md_dir='md', orig_dir='rld_backup', out_dir=os.path.join('tra
                         except Exception:
                             pass
 
+        labels = save_labels.pop(f'{base}.rld', {})
+        translations.update(labels)
         if translations:
             out_rld = os.path.join(out_dir, f"{base}.rld")
             if os.path.exists(orig_rld):
-                inject_single_file(orig_rld, translations, out_rld)
+                inject_single_file(orig_rld, translations, out_rld, labels)
                 count += 1
+
+    for script, labels in save_labels.items():
+        inject_single_file(os.path.join(orig_dir, script), labels, os.path.join(out_dir, script), labels)
+        count += 1
 
     print(f"Done! Injected translations from Markdown into {count} rld files.")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Низкоуровневая вставка строк в RLD бинарник
 # ─────────────────────────────────────────────────────────────────────────────
-def inject_single_file(orig_rld_path: str, translations: dict, out_rld_path: str):
+def inject_single_file(orig_rld_path: str, translations: dict, out_rld_path: str, save_label_offsets=()):
     with open(orig_rld_path, 'rb') as f:
         buffer = f.read()
 
@@ -383,9 +514,10 @@ def inject_single_file(orig_rld_path: str, translations: dict, out_rld_path: str
         if old_end == -1:
             old_end = off
 
-        raw_text = translations[off].replace('\\n', '\n').replace('[n]', '\n')
-        # Автоматический перенос строк по словам (максимум 42 символа в строке, чтобы не вылезать за пределы окна)
-        raw_text = auto_wrap_text(raw_text, max_chars=53)
+        raw_text = translations[off]
+        if off not in save_label_offsets:
+            raw_text = raw_text.replace('\\n', '\n').replace('[n]', '\n')
+            raw_text = auto_wrap_text(raw_text, max_chars=53)
         # Автоматическая конвертация кириллицы в символы шрифта CTNekokoi
         remapped_text = apply_ru_f(raw_text)
         new_bytes = remapped_text.encode('cp1252', errors='replace')
@@ -417,6 +549,7 @@ def print_help():
     print("""
 Clear Translation Tool:
   python translate_tool.py export-md     - Экспорт всех скриптов в Markdown (.md, 1 файл = 1 скрипт)
+  python translate_tool.py export-save-labels - Обновление адресов в SAVE_LABELS.md с сохранением переводов
   python translate_tool.py export-xlsx   - Экспорт всех скриптов в Excel (.xlsx, 1 лист = 1 скрипт)
   python translate_tool.py inject-md     - Сборка игры из переведённых .md файлов
   python translate_tool.py inject-xlsx   - Сборка игры из переведённого clear_translation.xlsx
@@ -430,6 +563,8 @@ def main():
     cmd = sys.argv[1].lower()
     if cmd == 'export-md':
         export_md()
+    elif cmd == 'export-save-labels':
+        export_save_labels()
     elif cmd == 'export-xlsx':
         export_xlsx()
     elif cmd == 'inject-md':
