@@ -17,7 +17,7 @@
                       "file":  "OUCTSfontD1.ttf"
                   },
                   {
-                      "state":  "true",
+                      "state":  "false",
                       "id":  "install_font_glagolic",
                       "name":  "Шрифт OUCTSfontG (Глаголица)",
                       "file":  "OUCTSfontG.ttf"
@@ -25,7 +25,7 @@
               ],
     "glagolic":  [
                      {
-                         "state":  "true",
+                         "state":  "false",
                          "id":  "change_font",
                          "name":  "Смена шрифта в ВН на глаголицу",
                          "file":  "fontconf.ini"
