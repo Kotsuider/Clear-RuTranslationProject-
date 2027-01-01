@@ -470,6 +470,47 @@ __declspec(naked) void SafeGlyphWrite_AA992() {
     );
 }
 
+// Both pa.history renderers pad speaker names with ASCII brackets.
+// Keep the padding width and leave literal brackets in translated text alone.
+static void PatchHistoryNames(BYTE* base) {
+    static const char formats[] =
+        "[\0\0\0" "]  \0" "[    \0\0\0"
+        "[ \0\0" " ]  \0\0\0\0" "[  \0" "  ]  \0\0\0"
+        "[   \0\0\0\0" "   ]  \0\0";
+    BYTE* table = base + 0xDA938;
+    // The single "[" is also used outside history at +0x46FA7.
+    // Point only these four PUSH operands at the last space in "]  ".
+    static const DWORD sites[] = {0x2B976, 0x2B986, 0x2C62C, 0x2C63C};
+    BYTE* space = table + 6;
+    DWORD oldData, oldCode, unused;
+    BYTE* code = base + sites[0];
+    SIZE_T length = sites[3] + 5 - sites[0];
+    if (memcmp(table, formats, sizeof(formats) - 1) != 0) {
+        if (table[4] != ' ') DbgLog("[ClearHook] Unknown history formats\n");
+        return;
+    }
+    for (unsigned i = 0; i < ARRAYSIZE(sites); ++i) {
+        BYTE* op = base + sites[i];
+        if (*op != 0x68 || memcmp(op + 1, &table, sizeof(table)) != 0) {
+            DbgLog("[ClearHook] Unknown history instruction at +%lx\n", sites[i]);
+            return;
+        }
+    }
+    if (!VirtualProtect(table, sizeof(formats) - 1, PAGE_READWRITE, &oldData)) return;
+    if (!VirtualProtect(code, length, PAGE_EXECUTE_READWRITE, &oldCode)) {
+        VirtualProtect(table, sizeof(formats) - 1, oldData, &unused);
+        return;
+    }
+    for (unsigned i = 0; i < ARRAYSIZE(sites); ++i)
+        memcpy(base + sites[i] + 1, &space, sizeof(space));
+    for (unsigned i = 4; i < sizeof(formats) - 1; ++i)
+        if (table[i] == '[' || table[i] == ']') table[i] = ' ';
+    FlushInstructionCache(GetCurrentProcess(), code, length);
+    VirtualProtect(code, length, oldCode, &unused);
+    VirtualProtect(table, sizeof(formats) - 1, oldData, &unused);
+    DbgLog("[ClearHook] History name brackets removed\n");
+}
+
 static void PatchResidentDll() {
     HMODULE hResident = GetModuleHandleA("resident.dll");
     if (!hResident) {
@@ -478,6 +519,8 @@ static void PatchResidentDll() {
     }
 
     BYTE* pBase = (BYTE*)hResident;
+
+    PatchHistoryNames(pBase);
 
     // 1. Signature check at RVA 0x33330: 8b 41 08 8b 50 08 85 d2 7d 02
     static const BYTE sig33330[10] = { 0x8B, 0x41, 0x08, 0x8B, 0x50, 0x08, 0x85, 0xD2, 0x7D, 0x02 };
